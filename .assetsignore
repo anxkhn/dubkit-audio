@@ -1,0 +1,6 @@
+wrangler.jsonc
+worker.js
+.wrangler
+.gitignore
+.git
+*.md

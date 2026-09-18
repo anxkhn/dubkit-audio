@@ -1,0 +1,24 @@
+{
+  "name": "dubkit-audio",
+  "main": "worker.js",
+  "account_id": "b2b015f8a40b6023317fd899ded1df0e",
+  "compatibility_date": "2026-09-18",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "kv_namespaces": [
+    {
+      "binding": "VOTES",
+      "id": "b79afc31329845c789e471c019ae1840"
+    }
+  ],
+  "routes": [
+    { "pattern": "audio.anaskhan.me", "custom_domain": true },
+    { "pattern": "anaskhan.me/audio", "zone_name": "anaskhan.me" },
+    { "pattern": "anaskhan.me/audio/*", "zone_name": "anaskhan.me" }
+  ]
+}

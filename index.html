@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#12100c">
+  <title>Rank the Hindi voices</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%2312100c'/%3E%3Crect x='4' y='14' width='3' height='6' fill='%23e08a2e'/%3E%3Crect x='9' y='8' width='3' height='12' fill='%23e08a2e'/%3E%3Crect x='14' y='4' width='3' height='16' fill='%23efe6d4'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&family=Red+Hat+Text:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Rank the Hindi voices</h1>
+    <p>Ignore the wording. That translation will change. Listen to how they pronounce things, and pick the voice you'd want on a technical lecture.</p>
+  </header>
+
+  <section class="source">
+    <h2>English source</h2>
+    <p>Lecture 0, 18 seconds.</p>
+    <audio controls preload="metadata" src="audio/fundamentals.mp3"></audio>
+  </section>
+
+  <main>
+    <div class="board">
+      <ol id="voices" class="voices">
+        <li class="voice" data-id="voxcpm2" draggable="true">
+          <div class="rank" aria-hidden="true">1</div>
+          <div class="voice-body">
+            <div class="voice-head">
+              <h2>VoxCPM2</h2>
+              <span class="score" hidden></span>
+            </div>
+            <p>openbmb · Apache-2.0 · 15.4 s</p>
+            <audio controls preload="metadata" src="audio/voxcpm2-full.mp3"></audio>
+          </div>
+          <div class="move">
+            <button type="button" class="up" aria-label="Move VoxCPM2 up">Up</button>
+            <button type="button" class="down" aria-label="Move VoxCPM2 down">Down</button>
+          </div>
+        </li>
+        <li class="voice" data-id="omnivoice" draggable="true">
+          <div class="rank" aria-hidden="true">2</div>
+          <div class="voice-body">
+            <div class="voice-head">
+              <h2>OmniVoice</h2>
+              <span class="score" hidden></span>
+            </div>
+            <p>k2-fsa · CC-BY-NC · 13.4 s</p>
+            <audio controls preload="metadata" src="audio/omnivoice-full.mp3"></audio>
+          </div>
+          <div class="move">
+            <button type="button" class="up" aria-label="Move OmniVoice up">Up</button>
+            <button type="button" class="down" aria-label="Move OmniVoice down">Down</button>
+          </div>
+        </li>
+        <li class="voice" data-id="chatterbox" draggable="true">
+          <div class="rank" aria-hidden="true">3</div>
+          <div class="voice-body">
+            <div class="voice-head">
+              <h2>Chatterbox Hindi</h2>
+              <span class="score" hidden></span>
+            </div>
+            <p>ResembleAI Hindi pack · MIT · 15.5 s</p>
+            <audio controls preload="metadata" src="audio/chatterbox-hi-full.mp3"></audio>
+          </div>
+          <div class="move">
+            <button type="button" class="up" aria-label="Move Chatterbox Hindi up">Up</button>
+            <button type="button" class="down" aria-label="Move Chatterbox Hindi down">Down</button>
+          </div>
+        </li>
+        <li class="voice" data-id="spring" draggable="true">
+          <div class="rank" aria-hidden="true">4</div>
+          <div class="voice-body">
+            <div class="voice-head">
+              <h2>SPRING_F5</h2>
+              <span class="score" hidden></span>
+            </div>
+            <p>SPRINGLab · Apache-2.0 · 31.0 s</p>
+            <audio controls preload="metadata" src="audio/spring-f5-full.mp3"></audio>
+          </div>
+          <div class="move">
+            <button type="button" class="up" aria-label="Move SPRING_F5 up">Up</button>
+            <button type="button" class="down" aria-label="Move SPRING_F5 down">Down</button>
+          </div>
+        </li>
+        <li class="voice" data-id="dhee" draggable="true">
+          <div class="rank" aria-hidden="true">5</div>
+          <div class="voice-body">
+            <div class="voice-head">
+              <h2>dhee-indic-f5</h2>
+              <span class="score" hidden></span>
+            </div>
+            <p>dheeyantra · CC-BY-NC · 31.0 s</p>
+            <audio controls preload="metadata" src="audio/dhee-indic-f5-full.mp3"></audio>
+          </div>
+          <div class="move">
+            <button type="button" class="up" aria-label="Move dhee-indic-f5 up">Up</button>
+            <button type="button" class="down" aria-label="Move dhee-indic-f5 down">Down</button>
+          </div>
+        </li>
+        <li class="voice" data-id="mio" draggable="true">
+          <div class="rank" aria-hidden="true">6</div>
+          <div class="voice-body">
+            <div class="voice-head">
+              <h2>Indic-Mio</h2>
+              <span class="score" hidden></span>
+            </div>
+            <p>SPRINGLab · Apache-2.0 · 20.6 s</p>
+            <audio controls preload="metadata" src="audio/indic-mio-full.mp3"></audio>
+          </div>
+          <div class="move">
+            <button type="button" class="up" aria-label="Move Indic-Mio up">Up</button>
+            <button type="button" class="down" aria-label="Move Indic-Mio down">Down</button>
+          </div>
+        </li>
+        <li class="voice" data-id="hinglish" draggable="true">
+          <div class="rank" aria-hidden="true">7</div>
+          <div class="voice-body">
+            <div class="voice-head">
+              <h2>Turbo Hinglish</h2>
+              <span class="score" hidden></span>
+            </div>
+            <p>ketav chatterbox-turbo · MIT · 10.9 s</p>
+            <audio controls preload="metadata" src="audio/hinglish-full.mp3"></audio>
+          </div>
+          <div class="move">
+            <button type="button" class="up" aria-label="Move Turbo Hinglish up">Up</button>
+            <button type="button" class="down" aria-label="Move Turbo Hinglish down">Down</button>
+          </div>
+        </li>
+      </ol>
+      <div class="submit-bar">
+        <label class="name-field">
+          Your name
+          <input id="voter-name" type="text" maxlength="40" autocomplete="name" spellcheck="false">
+        </label>
+        <button id="submit" type="button" disabled>Submit</button>
+        <p id="vote-status">Move the list and add your name.</p>
+      </div>
+    </div>
+
+    <aside>
+      <h2>Script</h2>
+      <p class="script hi">लेकिन साथ ही, फंडामेंटल्स समझना वाक़ई ज़रूरी है। और सच में, ऐसी क्लास, सी एस फिफ्टी, कभी प्रोग्रामिंग सिखाने के लिए नहीं रही। ये तो ऐसी क्लास का एक साइड इफ़ेक्ट है, लेकिन असल गोल है सोचना सिखाना, इनपुट लेकर सही आउटपुट बनाना, और इन टूल्स को मास्टर करना।</p>
+    </aside>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
