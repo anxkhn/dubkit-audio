@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Chatterbox Hindi: default vs David</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Chatterbox Hindi: default vs David</h1>
+    <p>Same script, same knobs. Only the voice prompt changes. Default uses conds.pt. Clone uses Fundamentals.wav.</p>
+  </header>
+
+  <section class="source">
+    <h2>English source</h2>
+    <p>David, 18 seconds.</p>
+    <div class="player">
+      <button type="button" class="play" aria-label="Play English source">Play</button>
+      <input type="range" class="seek" min="0" max="1" value="0" step="any" aria-label="Seek">
+      <audio preload="metadata" src="audio/fundamentals.mp3"></audio>
+    </div>
+  </section>
+
+  <main>
+    <div class="board">
+      <ol class="voices">
+        <li class="voice">
+          <div class="rank" aria-hidden="true">A</div>
+          <div class="voice-body">
+            <div class="voice-head"><h2>Default</h2></div>
+            <p>conds.pt builtin · no prompt · 15.0 s</p>
+            <div class="player">
+              <button type="button" class="play" aria-label="Play default">Play</button>
+              <input type="range" class="seek" min="0" max="1" value="0" step="any" aria-label="Seek">
+              <audio preload="metadata" src="audio/chatterbox-hi-default.mp3"></audio>
+            </div>
+          </div>
+        </li>
+        <li class="voice">
+          <div class="rank" aria-hidden="true">B</div>
+          <div class="voice-body">
+            <div class="voice-head"><h2>David clone</h2></div>
+            <p>Fundamentals.wav prompt · 17.6 s</p>
+            <div class="player">
+              <button type="button" class="play" aria-label="Play clone">Play</button>
+              <input type="range" class="seek" min="0" max="1" value="0" step="any" aria-label="Seek">
+              <audio preload="metadata" src="audio/chatterbox-hi-clone.mp3"></audio>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </div>
+    <aside>
+      <h2>Script</h2>
+      <p class="script hi">लेकिन साथ ही, फंडामेंटल्स समझना वाक़ई ज़रूरी है। और सच में, ऐसी क्लास, सी एस फिफ्टी, कभी प्रोग्रामिंग सिखाने के लिए नहीं रही। ये तो ऐसी क्लास का एक साइड इफ़ेक्ट है, लेकिन असल गोल है सोचना सिखाना, इनपुट लेकर सही आउटपुट बनाना, और इन टूल्स को मास्टर करना।</p>
+    </aside>
+  </main>
+  <script>
+    document.querySelectorAll(".player").forEach((player) => {
+      const audio = player.querySelector("audio");
+      const play = player.querySelector(".play");
+      const seek = player.querySelector(".seek");
+      play.addEventListener("click", () => {
+        document.querySelectorAll("audio").forEach((other) => {
+          if (other !== audio) {
+            other.pause();
+            other.closest(".player").querySelector(".play").textContent = "Play";
+          }
+        });
+        if (audio.paused) {
+          audio.play();
+          play.textContent = "Pause";
+        } else {
+          audio.pause();
+          play.textContent = "Play";
+        }
+      });
+      audio.addEventListener("timeupdate", () => {
+        if (audio.duration) seek.value = audio.currentTime / audio.duration;
+      });
+      audio.addEventListener("ended", () => { play.textContent = "Play"; });
+      seek.addEventListener("input", () => {
+        if (audio.duration) audio.currentTime = seek.value * audio.duration;
+      });
+    });
+  </script>
+</body>
+</html>

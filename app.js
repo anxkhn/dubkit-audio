@@ -1,36 +1,36 @@
-const CDN = "https://cdn.anaskhan.me/cs50-dubs/v3";
+const CDN = "https://cdn.anaskhan.me/cs50-dubs/gold";
 
 const MODELS = {
   drama3: {
     id: "drama3",
-    name: "Fish Audio Drama 3 (Q4_K_S)",
+    name: "Fish Audio Drama 3 V2 (Q4_K_S)",
     blindLabel: "Tape 01",
-    specs: "Drama 3 (Q4_K_S · FP32 routers · calm sampling)",
-    src: "audio/v3/drama3.mp3",
+    specs: "Drama 3 V2 (78e5ab79 · FP32 routers · 1080p Gold · -16 LUFS)",
+    src: "audio/gold/drama3.mp3",
     video: `${CDN}/drama3.mp4`,
   },
   higgs3: {
     id: "higgs3",
     name: "Higgs Audio v3 (4B)",
     blindLabel: "Tape 02",
-    specs: "Boson AI · 9.3 GB · 24 kHz · Creator Use Grant",
-    src: "audio/v3/higgs3.mp3",
+    specs: "Boson AI · 9.3 GB · 24 kHz · 96.8/100 verified · 1080p Gold",
+    src: "audio/gold/higgs3.mp3",
     video: `${CDN}/higgs3.mp4`,
   },
   fish_s2: {
     id: "fish_s2",
     name: "Fish Audio S2 Pro (4.4B)",
     blindLabel: "Tape 03",
-    specs: "Fish Audio · 11.0 GB Dual-AR · 44.1 kHz · calm sampling",
-    src: "audio/v3/fish_s2.mp3",
+    specs: "Fish Audio · 11.0 GB Dual-AR · 44.1 kHz · 1080p Gold",
+    src: "audio/gold/fish_s2.mp3",
     video: `${CDN}/fish_s2.mp4`,
   },
   voxcpm2: {
     id: "voxcpm2",
     name: "VoxCPM2 (2B)",
     blindLabel: "Tape 04",
-    specs: "VoxCPM2 (Controllable cloning · trimmed ref)",
-    src: "audio/v3/voxcpm2.mp3",
+    specs: "VoxCPM2 (Controllable cloning · 48 kHz · 1080p Gold)",
+    src: "audio/gold/voxcpm2.mp3",
     video: `${CDN}/voxcpm2.mp4`,
   },
 };

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Rolling vs static reference</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Rolling vs static</h1>
+    <p>Same two 15 s Hindi windows. Rolling clones each window from that window's English. Static clones both from the old 8 s Fundamentals clip. VoxCPM2. Not time-stretched.</p>
+  </header>
+
+  <section class="source">
+    <h2>English source, 30 s</h2>
+    <p>lecture0 02:10.5–02:40.5</p>
+    <div class="player">
+      <button type="button" class="play">Play</button>
+      <input type="range" class="seek" min="0" max="1" value="0" step="any">
+      <audio preload="metadata" src="audio/rolling-en-30s.mp3"></audio>
+    </div>
+  </section>
+
+  <main>
+    <div class="board">
+      <ol class="voices">
+        <li class="voice">
+          <div class="rank">R</div>
+          <div class="voice-body">
+            <div class="voice-head"><h2>Rolling 30 s</h2></div>
+            <p>Each 15 s Hindi take uses that same 15 s of English as prompt + reference</p>
+            <div class="player">
+              <button type="button" class="play">Play</button>
+              <input type="range" class="seek" min="0" max="1" value="0" step="any">
+              <audio preload="metadata" src="audio/rolling-30s.mp3"></audio>
+            </div>
+          </div>
+        </li>
+        <li class="voice">
+          <div class="rank">S</div>
+          <div class="voice-body">
+            <div class="voice-head"><h2>Static 30 s</h2></div>
+            <p>Both windows use ref_malan_8s.wav, the Fundamentals 8 s clip</p>
+            <div class="player">
+              <button type="button" class="play">Play</button>
+              <input type="range" class="seek" min="0" max="1" value="0" step="any">
+              <audio preload="metadata" src="audio/static-30s.mp3"></audio>
+            </div>
+          </div>
+        </li>
+        <li class="voice">
+          <div class="rank">1</div>
+          <div class="voice-body">
+            <div class="voice-head"><h2>Rolling window 0</h2></div>
+            <p>02:10.5–02:25.5 English as ref</p>
+            <div class="player">
+              <button type="button" class="play">Play</button>
+              <input type="range" class="seek" min="0" max="1" value="0" step="any">
+              <audio preload="metadata" src="audio/rolling-w0.mp3"></audio>
+            </div>
+          </div>
+        </li>
+        <li class="voice">
+          <div class="rank">2</div>
+          <div class="voice-body">
+            <div class="voice-head"><h2>Rolling window 1</h2></div>
+            <p>02:25.5–02:40.5 English as ref</p>
+            <div class="player">
+              <button type="button" class="play">Play</button>
+              <input type="range" class="seek" min="0" max="1" value="0" step="any">
+              <audio preload="metadata" src="audio/rolling-w1.mp3"></audio>
+            </div>
+          </div>
+        </li>
+        <li class="voice">
+          <div class="rank">3</div>
+          <div class="voice-body">
+            <div class="voice-head"><h2>Static window 0</h2></div>
+            <p>Same Hindi as rolling 0, 8 s Fundamentals ref</p>
+            <div class="player">
+              <button type="button" class="play">Play</button>
+              <input type="range" class="seek" min="0" max="1" value="0" step="any">
+              <audio preload="metadata" src="audio/static-w0.mp3"></audio>
+            </div>
+          </div>
+        </li>
+        <li class="voice">
+          <div class="rank">4</div>
+          <div class="voice-body">
+            <div class="voice-head"><h2>Static window 1</h2></div>
+            <p>Same Hindi as rolling 1, 8 s Fundamentals ref</p>
+            <div class="player">
+              <button type="button" class="play">Play</button>
+              <input type="range" class="seek" min="0" max="1" value="0" step="any">
+              <audio preload="metadata" src="audio/static-w1.mp3"></audio>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </div>
+    <aside>
+      <h2>Window 0</h2>
+      <p class="script hi">यह है सी एस फिफ्टी, हार्वर्ड यूनिवर्सिटी का इंट्रोडक्शन कंप्यूटर साइंस और प्रोग्रामिंग की आर्ट में। मेरा नाम डेविड मलान है…</p>
+      <h2>Window 1</h2>
+      <p class="script hi">द एलिफ़ेंट इन द रूम से, यानी आर्टिफ़िशियल इंटेलिजेंस से…</p>
+    </aside>
+  </main>
+  <script>
+    document.querySelectorAll(".player").forEach((player) => {
+      const audio = player.querySelector("audio");
+      const play = player.querySelector(".play");
+      const seek = player.querySelector(".seek");
+      play.addEventListener("click", () => {
+        document.querySelectorAll("audio").forEach((other) => {
+          if (other !== audio) {
+            other.pause();
+            const btn = other.closest(".player").querySelector(".play");
+            btn.textContent = "Play";
+            btn.classList.remove("on");
+          }
+        });
+        if (audio.paused) {
+          audio.play().catch(() => { play.textContent = "Missing"; });
+          play.textContent = "Pause";
+          play.classList.add("on");
+        } else {
+          audio.pause();
+          play.textContent = "Play";
+          play.classList.remove("on");
+        }
+      });
+      audio.addEventListener("timeupdate", () => {
+        if (audio.duration) seek.value = audio.currentTime / audio.duration;
+      });
+      audio.addEventListener("ended", () => {
+        play.textContent = "Play";
+        play.classList.remove("on");
+      });
+      seek.addEventListener("input", () => {
+        if (audio.duration) audio.currentTime = seek.value * audio.duration;
+      });
+    });
+  </script>
+</body>
+</html>

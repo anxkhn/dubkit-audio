@@ -1,7 +1,7 @@
 const IDS = ["drama3", "higgs3", "fish_s2", "voxcpm2"];
 const AXES = ["voice", "hindi", "clarity"];
 const SALT = "dubkit-audio-v4-ip";
-const PREFIX = "v3:ip:";
+const PREFIX = "gold:ip:";
 
 function json(data, status = 200, extra = {}) {
   return new Response(JSON.stringify(data), {

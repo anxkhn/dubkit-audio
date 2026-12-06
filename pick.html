@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Pick a take</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Pick a take</h1>
+    <p>Every new render is here. Nothing was deleted. No ranking from me. Missing files are still generating.</p>
+  </header>
+
+  <section class="source">
+    <h2>English source</h2>
+    <p>David, 18 seconds.</p>
+    <div class="player">
+      <button type="button" class="play">Play</button>
+      <input type="range" class="seek" min="0" max="1" value="0" step="any">
+      <audio preload="metadata" src="audio/fundamentals.mp3"></audio>
+    </div>
+  </section>
+
+  <main>
+    <div class="board">
+      <h2>Chatterbox quality</h2>
+      <ol class="voices">
+        <li class="voice" data-file="chatterbox-hi-default.mp3">
+          <div class="rank">1</div>
+          <div class="voice-body">
+            <div class="voice-head"><h2>Default voice</h2></div>
+            <p>conds.pt · no David prompt · baseline</p>
+            <div class="player">
+              <button type="button" class="play">Play</button>
+              <input type="range" class="seek" min="0" max="1" value="0" step="any">
+              <audio preload="metadata" src="audio/chatterbox-hi-default.mp3"></audio>
+            </div>
+          </div>
+        </li>
+        <li class="voice" data-file="chatterbox-hi-clone.mp3">
+          <div class="rank">2</div>
+          <div class="voice-body">
+            <div class="voice-head"><h2>Clone 18s, cfg 0.5</h2></div>
+            <p>Fundamentals.wav · same knobs as the first clone</p>
+            <div class="player">
+              <button type="button" class="play">Play</button>
+              <input type="range" class="seek" min="0" max="1" value="0" step="any">
+              <audio preload="metadata" src="audio/chatterbox-hi-clone.mp3"></audio>
+            </div>
+          </div>
+        </li>
+        <li class="voice" data-file="cb-cfg0-18s.mp3">
+          <div class="rank">3</div>
+          <div class="voice-body">
+            <div class="voice-head"><h2>Clone 18s, cfg 0</h2></div>
+            <p>Official language-transfer setting · 18 s David prompt</p>
+            <div class="player">
+              <button type="button" class="play">Play</button>
+              <input type="range" class="seek" min="0" max="1" value="0" step="any">
+              <audio preload="metadata" src="audio/cb-cfg0-18s.mp3"></audio>
+            </div>
+          </div>
+        </li>
+        <li class="voice" data-file="cb-cfg0-8s.mp3">
+          <div class="rank">4</div>
+          <div class="voice-body">
+            <div class="voice-head"><h2>Clone 8s, cfg 0</h2></div>
+            <p>Shorter prompt + language-transfer setting</p>
+            <div class="player">
+              <button type="button" class="play">Play</button>
+              <input type="range" class="seek" min="0" max="1" value="0" step="any">
+              <audio preload="metadata" src="audio/cb-cfg0-8s.mp3"></audio>
+            </div>
+          </div>
+        </li>
+        <li class="voice" data-file="cb-express-8s.mp3">
+          <div class="rank">5</div>
+          <div class="voice-body">
+            <div class="voice-head"><h2>Expressive 8s</h2></div>
+            <p>exaggeration 0.85 · cfg 0.3 · 8 s prompt</p>
+            <div class="player">
+              <button type="button" class="play">Play</button>
+              <input type="range" class="seek" min="0" max="1" value="0" step="any">
+              <audio preload="metadata" src="audio/cb-express-8s.mp3"></audio>
+            </div>
+          </div>
+        </li>
+        <li class="voice" data-file="cb-cfg0-8s-48k.mp3">
+          <div class="rank">6</div>
+          <div class="voice-body">
+            <div class="voice-head"><h2>cfg 0, 8s, soxr 48 kHz</h2></div>
+            <p>Same take as 4, resampled. Not native 48 kHz.</p>
+            <div class="player">
+              <button type="button" class="play">Play</button>
+              <input type="range" class="seek" min="0" max="1" value="0" step="any">
+              <audio preload="metadata" src="audio/cb-cfg0-8s-48k.mp3"></audio>
+            </div>
+          </div>
+        </li>
+      </ol>
+
+      <h2>VoxCPM2 accent and script</h2>
+      <ol class="voices">
+        <li class="voice" data-file="voxcpm2-full.mp3">
+          <div class="rank">A</div>
+          <div class="voice-body">
+            <div class="voice-head"><h2>Ultimate + Hinglish</h2></div>
+            <p>Existing take · English transcript + 8 s ref · current script</p>
+            <div class="player">
+              <button type="button" class="play">Play</button>
+              <input type="range" class="seek" min="0" max="1" value="0" step="any">
+              <audio preload="metadata" src="audio/voxcpm2-full.mp3"></audio>
+            </div>
+          </div>
+        </li>
+        <li class="voice" data-file="vox-isolated-hi.mp3">
+          <div class="rank">B</div>
+          <div class="voice-body">
+            <div class="voice-head"><h2>Isolated + Hinglish</h2></div>
+            <p>Timbre only · no English prompt text · same Devanagari script</p>
+            <div class="player">
+              <button type="button" class="play">Play</button>
+              <input type="range" class="seek" min="0" max="1" value="0" step="any">
+              <audio preload="metadata" src="audio/vox-isolated-hi.mp3"></audio>
+            </div>
+          </div>
+        </li>
+        <li class="voice" data-file="vox-isolated-style-hi.mp3">
+          <div class="rank">C</div>
+          <div class="voice-body">
+            <div class="voice-head"><h2>Isolated + Hindi style</h2></div>
+            <p>Same script with a "natural Hindi, no American accent" prefix</p>
+            <div class="player">
+              <button type="button" class="play">Play</button>
+              <input type="range" class="seek" min="0" max="1" value="0" step="any">
+              <audio preload="metadata" src="audio/vox-isolated-style-hi.mp3"></audio>
+            </div>
+          </div>
+        </li>
+        <li class="voice" data-file="vox-isolated-pure.mp3">
+          <div class="rank">D</div>
+          <div class="voice-body">
+            <div class="voice-head"><h2>Isolated + more Hindi</h2></div>
+            <p>Fewer English loanwords · tests if English words pull the accent</p>
+            <div class="player">
+              <button type="button" class="play">Play</button>
+              <input type="range" class="seek" min="0" max="1" value="0" step="any">
+              <audio preload="metadata" src="audio/vox-isolated-pure.mp3"></audio>
+            </div>
+          </div>
+        </li>
+
+      </ol>
+    </div>
+    <aside>
+      <h2>Scripts</h2>
+      <p class="script hi">Hinglish: लेकिन साथ ही, फंडामेंटल्स समझना वाक़ई ज़रूरी है। …</p>
+      <p class="script hi">More Hindi: लेकिन साथ ही, बुनियादी बातें समझना वाक़ई ज़रूरी है। …</p>
+      <p class="script hi">More English: But at the same time, फंडामेंटल्स समझना really ज़रूरी है। …</p>
+    </aside>
+  </main>
+  <script>
+    document.querySelectorAll(".player").forEach((player) => {
+      const audio = player.querySelector("audio");
+      const play = player.querySelector(".play");
+      const seek = player.querySelector(".seek");
+      play.addEventListener("click", () => {
+        document.querySelectorAll("audio").forEach((other) => {
+          if (other !== audio) {
+            other.pause();
+            const btn = other.closest(".player").querySelector(".play");
+            btn.textContent = "Play";
+            btn.classList.remove("on");
+          }
+        });
+        if (audio.paused) {
+          audio.play().catch(() => { play.textContent = "Missing"; });
+          play.textContent = "Pause";
+          play.classList.add("on");
+        } else {
+          audio.pause();
+          play.textContent = "Play";
+          play.classList.remove("on");
+        }
+      });
+      audio.addEventListener("timeupdate", () => {
+        if (audio.duration) seek.value = audio.currentTime / audio.duration;
+      });
+      audio.addEventListener("ended", () => {
+        play.textContent = "Play";
+        play.classList.remove("on");
+      });
+      seek.addEventListener("input", () => {
+        if (audio.duration) audio.currentTime = seek.value * audio.duration;
+      });
+    });
+  </script>
+</body>
+</html>
