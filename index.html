@@ -3,151 +3,133 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#12100c">
-  <title>Rank the Hindi voices</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%2312100c'/%3E%3Crect x='4' y='14' width='3' height='6' fill='%23e08a2e'/%3E%3Crect x='9' y='8' width='3' height='12' fill='%23e08a2e'/%3E%3Crect x='14' y='4' width='3' height='16' fill='%23efe6d4'/%3E%3C/svg%3E">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f1f3f5">
+  <title>CS50 Hindi Voice Ballot · V2 — audio.anaskhan.me</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23141413'/%3E%3Crect x='4' y='13' width='3' height='7' fill='%23d9381e'/%3E%3Crect x='10.5' y='8' width='3' height='12' fill='%23f5f3ee'/%3E%3Crect x='17' y='4' width='3' height='16' fill='%23f5f3ee'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&family=Red+Hat+Text:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Chivo+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header>
-    <h1>Rank the Hindi voices</h1>
-    <p>Ignore the wording. That translation will change. Listen to how they pronounce things, and pick the voice you'd want on a technical lecture.</p>
-  </header>
-
-  <section class="source">
-    <h2>English source</h2>
-    <p>Lecture 0, 18 seconds.</p>
-    <audio controls preload="metadata" src="audio/fundamentals.mp3"></audio>
-  </section>
-
-  <main>
-    <div class="board">
-      <ol id="voices" class="voices">
-        <li class="voice" data-id="voxcpm2" draggable="true">
-          <div class="rank" aria-hidden="true">1</div>
-          <div class="voice-body">
-            <div class="voice-head">
-              <h2>VoxCPM2</h2>
-              <span class="score" hidden></span>
-            </div>
-            <p>openbmb · Apache-2.0 · 15.4 s</p>
-            <audio controls preload="metadata" src="audio/voxcpm2-full.mp3"></audio>
-          </div>
-          <div class="move">
-            <button type="button" class="up" aria-label="Move VoxCPM2 up">Up</button>
-            <button type="button" class="down" aria-label="Move VoxCPM2 down">Down</button>
-          </div>
-        </li>
-        <li class="voice" data-id="omnivoice" draggable="true">
-          <div class="rank" aria-hidden="true">2</div>
-          <div class="voice-body">
-            <div class="voice-head">
-              <h2>OmniVoice</h2>
-              <span class="score" hidden></span>
-            </div>
-            <p>k2-fsa · CC-BY-NC · 13.4 s</p>
-            <audio controls preload="metadata" src="audio/omnivoice-full.mp3"></audio>
-          </div>
-          <div class="move">
-            <button type="button" class="up" aria-label="Move OmniVoice up">Up</button>
-            <button type="button" class="down" aria-label="Move OmniVoice down">Down</button>
-          </div>
-        </li>
-        <li class="voice" data-id="chatterbox" draggable="true">
-          <div class="rank" aria-hidden="true">3</div>
-          <div class="voice-body">
-            <div class="voice-head">
-              <h2>Chatterbox Hindi</h2>
-              <span class="score" hidden></span>
-            </div>
-            <p>ResembleAI Hindi pack · MIT · 15.5 s</p>
-            <audio controls preload="metadata" src="audio/chatterbox-hi-full.mp3"></audio>
-          </div>
-          <div class="move">
-            <button type="button" class="up" aria-label="Move Chatterbox Hindi up">Up</button>
-            <button type="button" class="down" aria-label="Move Chatterbox Hindi down">Down</button>
-          </div>
-        </li>
-        <li class="voice" data-id="spring" draggable="true">
-          <div class="rank" aria-hidden="true">4</div>
-          <div class="voice-body">
-            <div class="voice-head">
-              <h2>SPRING_F5</h2>
-              <span class="score" hidden></span>
-            </div>
-            <p>SPRINGLab · Apache-2.0 · 31.0 s</p>
-            <audio controls preload="metadata" src="audio/spring-f5-full.mp3"></audio>
-          </div>
-          <div class="move">
-            <button type="button" class="up" aria-label="Move SPRING_F5 up">Up</button>
-            <button type="button" class="down" aria-label="Move SPRING_F5 down">Down</button>
-          </div>
-        </li>
-        <li class="voice" data-id="dhee" draggable="true">
-          <div class="rank" aria-hidden="true">5</div>
-          <div class="voice-body">
-            <div class="voice-head">
-              <h2>dhee-indic-f5</h2>
-              <span class="score" hidden></span>
-            </div>
-            <p>dheeyantra · CC-BY-NC · 31.0 s</p>
-            <audio controls preload="metadata" src="audio/dhee-indic-f5-full.mp3"></audio>
-          </div>
-          <div class="move">
-            <button type="button" class="up" aria-label="Move dhee-indic-f5 up">Up</button>
-            <button type="button" class="down" aria-label="Move dhee-indic-f5 down">Down</button>
-          </div>
-        </li>
-        <li class="voice" data-id="mio" draggable="true">
-          <div class="rank" aria-hidden="true">6</div>
-          <div class="voice-body">
-            <div class="voice-head">
-              <h2>Indic-Mio</h2>
-              <span class="score" hidden></span>
-            </div>
-            <p>SPRINGLab · Apache-2.0 · 20.6 s</p>
-            <audio controls preload="metadata" src="audio/indic-mio-full.mp3"></audio>
-          </div>
-          <div class="move">
-            <button type="button" class="up" aria-label="Move Indic-Mio up">Up</button>
-            <button type="button" class="down" aria-label="Move Indic-Mio down">Down</button>
-          </div>
-        </li>
-        <li class="voice" data-id="hinglish" draggable="true">
-          <div class="rank" aria-hidden="true">7</div>
-          <div class="voice-body">
-            <div class="voice-head">
-              <h2>Turbo Hinglish</h2>
-              <span class="score" hidden></span>
-            </div>
-            <p>ketav chatterbox-turbo · MIT · 10.9 s</p>
-            <audio controls preload="metadata" src="audio/hinglish-full.mp3"></audio>
-          </div>
-          <div class="move">
-            <button type="button" class="up" aria-label="Move Turbo Hinglish up">Up</button>
-            <button type="button" class="down" aria-label="Move Turbo Hinglish down">Down</button>
-          </div>
-        </li>
-      </ol>
-      <div class="submit-bar">
-        <label class="name-field">
-          Your name
-          <input id="voter-name" type="text" maxlength="40" autocomplete="name" spellcheck="false">
-        </label>
-        <button id="submit" type="button" disabled>Submit</button>
-        <p id="vote-status">Move the list and add your name.</p>
+  <div class="page">
+    <header class="masthead">
+      <div class="masthead-left">
+        <h1>CS50 Hindi Voice Ballot · V2</h1>
+        <p class="subtitle">Compare 4 open-weight Hindi voice clones against David Malan's original Lecture 0 audio. Rank 1st to 4th, rate Voice, Hindi flow, and Clarity, and leave notes. One editable ballot per IP.</p>
       </div>
-    </div>
+      <div class="masthead-right">
+        <button type="button" id="blind-toggle" class="switch-btn" aria-pressed="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Blind test</span>
+        </button>
+        <div class="ballot-counter" id="voter-count">0 ballots</div>
+      </div>
+    </header>
 
-    <aside>
-      <h2>Script</h2>
-      <p class="script hi">लेकिन साथ ही, फंडामेंटल्स समझना वाक़ई ज़रूरी है। और सच में, ऐसी क्लास, सी एस फिफ्टी, कभी प्रोग्रामिंग सिखाने के लिए नहीं रही। ये तो ऐसी क्लास का एक साइड इफ़ेक्ट है, लेकिन असल गोल है सोचना सिखाना, इनपुट लेकर सही आउटपुट बनाना, और इन टूल्स को मास्टर करना।</p>
-    </aside>
-  </main>
+    <section class="video-stage" aria-label="Synced video monitor">
+      <div class="video-wrap">
+        <video id="stage-video" controls playsinline preload="metadata" src="https://cdn.anaskhan.me/cs50-dubs/v3/source-en.mp4"></video>
+      </div>
+      <div class="video-controls">
+        <div class="video-head">
+          <div>
+            <h2 id="video-title">Original English · David Malan</h2>
+            <p class="video-sub">Switch channels below without losing your timestamp — compare lip timing, pacing, and voice live.</p>
+          </div>
+          <div class="jump-group">
+            <button type="button" class="jump-btn" data-sec="0">0:00</button>
+            <button type="button" class="jump-btn" data-sec="15">0:15</button>
+            <button type="button" class="jump-btn" data-sec="33.5">0:33</button>
+            <button type="button" class="jump-btn" data-sec="46">0:46</button>
+          </div>
+        </div>
+        <div id="channel-bar" class="channel-bar"></div>
+      </div>
+    </section>
+
+    <section class="ref-deck" aria-label="Original English Reference">
+      <div class="ref-id">
+        <span class="deck-tag">REF</span>
+        <div>
+          <h2>Original English · David Malan</h2>
+          <p>CS50 Lecture 0 (01:01:07–01:02:06) · 48 kHz studio source</p>
+        </div>
+      </div>
+      <div class="transport ref-player">
+        <button type="button" class="play-btn" aria-label="Play Original English">
+          <svg class="icon-play" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 20 12 5 21 5 3"/></svg>
+          <svg class="icon-pause" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16"/><rect x="14" y="4" width="5" height="16"/></svg>
+          <span class="play-text">Play</span>
+        </button>
+        <input type="range" class="scrubber" min="0" max="59.4" value="0" step="0.05" aria-label="Seek English reference">
+        <span class="timecode">0:00 / 0:59</span>
+        <audio preload="metadata" src="audio/v3/source-en.mp3"></audio>
+      </div>
+    </section>
+
+    <main class="layout">
+      <section class="ballot-col" aria-label="Voice ranking and rating">
+        <div class="col-head">
+          <h2>Rank &amp; Rate Contenders</h2>
+          <p>Drag rows or use arrows so your favorite is #1. Click <strong>Sync</strong> on any voice to jump to your current timestamp.</p>
+        </div>
+
+        <ol id="voices" class="deck-list"></ol>
+
+        <div class="submit-bar">
+          <label class="field">
+            <span>Name (optional)</span>
+            <input id="voter-name" type="text" maxlength="40" placeholder="Anonymous" autocomplete="name" spellcheck="false">
+          </label>
+          <button type="button" id="submit-btn" class="submit-btn">Submit ballot</button>
+        </div>
+        <p id="vote-status" class="status-msg" role="status" aria-live="polite">Rank the 4 voices, add ratings or notes, and submit.</p>
+      </section>
+
+      <aside class="ledger-col">
+        <section class="ledger-block">
+          <h2>Live Standings</h2>
+          <p class="block-note">Borda ranking (4/3/2/1 pts) and mean 1–5 ratings.</p>
+          <div id="leaderboard" class="standings"></div>
+        </section>
+
+        <section class="ledger-block">
+          <h2>Devanagari Script · V2</h2>
+          <p class="block-note">Gesture-synced 9-segment V2 script fed to all 4 models. Native Devanagari avoids English homograph misreads.</p>
+          <p class="script-body">बात सिर्फ़ सही कोड लिखने की नहीं है, बल्कि उसे अच्छे से और तेज़ी से करने की है। कम से कम सी पी यू और रैम यूज़ करके, कम लोगों और कम पैसों में, जो भी आपका लिमिटेड रिसोर्स हो, प्रॉब्लम को बेहतर सॉल्व करना है। तो वह पहला एल्गोरिदम, यानी स्टेप बाई स्टेप तरीका, कुछ इस तरह काम कर रहा था। अगर हम इसे एक ग्रिड पर प्लॉट करें, तो एक्स एक्सिस पर प्रॉब्लम का साइज़ दिखता है। यहाँ मतलब छोटी प्रॉब्लम, जैसे ज़ीरो पेजेस। और यहाँ बड़ी प्रॉब्लम, जैसे हज़ार पेजेस। और वाई एक्सिस पर हम टाइम मापते हैं, यानी कितने सेकंड्स लगे, या कितने पेज पलटने पड़े। तो नीचे बहुत कम टाइम, यानी फ़ास्ट। और ऊपर बहुत ज़्यादा टाइम, यानी स्लो। तो इन तीनों एल्गोरिदम्स को ड्रॉ करें, तो पहला वाला एक सीधी लाइन है, जिसे हम एन कहते हैं।</p>
+        </section>
+
+        <section class="ledger-block">
+          <h2>Listener Notes</h2>
+          <div id="feedback-feed" class="notes-feed"></div>
+        </section>
+      </aside>
+    </main>
+
+    <section class="audit-block" aria-label="Full model audit">
+      <div class="col-head">
+        <h2>Complete Model Audit</h2>
+        <p>Every model evaluated across our 15-minute GPU benchmark and earlier audio.anaskhan.me tests, including extra models anyone can try.</p>
+      </div>
+      <div class="table-scroll">
+        <table class="audit-table">
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Size &amp; Rate</th>
+              <th>License</th>
+              <th>Status</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody id="audit-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
   <script src="app.js"></script>
 </body>
 </html>

@@ -1,15 +1,7 @@
-const IDS = [
-  "voxcpm2",
-  "omnivoice",
-  "chatterbox",
-  "spring",
-  "dhee",
-  "mio",
-  "hinglish",
-];
-
-const SALT = "dubkit-rank-v3";
-const COOKIE = "vid";
+const IDS = ["drama3", "higgs3", "fish_s2", "voxcpm2"];
+const AXES = ["voice", "hindi", "clarity"];
+const SALT = "dubkit-audio-v4-ip";
+const PREFIX = "v3:ip:";
 
 function json(data, status = 200, extra = {}) {
   return new Response(JSON.stringify(data), {
@@ -20,21 +12,6 @@ function json(data, status = 200, extra = {}) {
       ...extra,
     },
   });
-}
-
-function cookieOf(request) {
-  const raw = request.headers.get("cookie") || "";
-  const hit = raw.split(/;\s*/).find((part) => part.startsWith(`${COOKIE}=`));
-  if (!hit) return "";
-  try {
-    return decodeURIComponent(hit.slice(COOKIE.length + 1));
-  } catch {
-    return "";
-  }
-}
-
-function setCookie(id) {
-  return `${COOKIE}=${encodeURIComponent(id)}; Path=/; Max-Age=31536000; Secure; HttpOnly; SameSite=Lax`;
 }
 
 function hex(buf) {
@@ -67,14 +44,16 @@ async function signShown(shown) {
   return hex(sig);
 }
 
-async function fingerprint(request) {
-  const ip = request.headers.get("cf-connecting-ip") || "";
-  const ua = request.headers.get("user-agent") || "";
-  const bytes = await crypto.subtle.digest(
+async function ipKey(request) {
+  const ip =
+    request.headers.get("cf-connecting-ip") ||
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    "local-dev";
+  const digest = await crypto.subtle.digest(
     "SHA-256",
-    new TextEncoder().encode(`${SALT}\n${ip}\n${ua}`),
+    new TextEncoder().encode(`${SALT}:${ip}`),
   );
-  return hex(bytes);
+  return hex(digest).slice(0, 32);
 }
 
 function shuffled() {
@@ -88,32 +67,42 @@ function shuffled() {
 
 function validRank(rank) {
   if (!Array.isArray(rank) || rank.length !== IDS.length) return false;
-  const got = new Set(rank);
-  return IDS.every((id) => got.has(id)) && got.size === IDS.length;
+  const set = new Set(rank);
+  return IDS.every((id) => set.has(id)) && set.size === IDS.length;
 }
 
-function sameOrder(a, b) {
-  return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((id, i) => id === b[i]);
-}
-
-function cleanName(raw) {
+function cleanText(raw, maxLen) {
   return String(raw || "")
     .replace(/[\u0000-\u001F\u007F]/g, "")
     .replace(/\s+/g, " ")
     .trim()
-    .slice(0, 40);
+    .slice(0, maxLen);
 }
 
-function tallyOf(voters) {
-  const tally = Object.fromEntries(IDS.map((id) => [id, { score: 0 }]));
-  const ballots = Object.values(voters);
-  for (const ballot of ballots) {
-    if (!Array.isArray(ballot.rank)) continue;
-    ballot.rank.forEach((id, i) => {
-      if (tally[id]) tally[id].score += IDS.length - i;
-    });
+function sanitizeRatings(raw) {
+  const out = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const id of IDS) {
+    const item = raw[id];
+    if (!item || typeof item !== "object") continue;
+    const clean = {};
+    for (const ax of AXES) {
+      const n = Number(item[ax]);
+      if (Number.isInteger(n) && n >= 1 && n <= 5) clean[ax] = n;
+    }
+    if (Object.keys(clean).length) out[id] = clean;
   }
-  return { tally, ballots: ballots.length };
+  return out;
+}
+
+function sanitizeNotes(raw) {
+  const out = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const id of IDS) {
+    const text = cleanText(raw[id], 280);
+    if (text) out[id] = text;
+  }
+  return out;
 }
 
 async function readJson(env, key) {
@@ -126,103 +115,202 @@ async function readJson(env, key) {
   }
 }
 
-async function allVoters(env) {
-  const voters = {};
+async function allBallots(env) {
+  const list = [];
   let cursor;
   do {
-    const page = await env.VOTES.list({ prefix: "b:", cursor });
-    for (const key of page.keys) {
-      const ballot = await readJson(env, key.name);
-      if (ballot) voters[key.name.slice(2)] = ballot;
+    const page = await env.VOTES.list({ prefix: PREFIX, cursor });
+    const reads = await Promise.all(page.keys.map((k) => readJson(env, k.name)));
+    for (const b of reads) {
+      if (b && validRank(b.rank)) list.push(b);
     }
     cursor = page.list_complete ? undefined : page.cursor;
   } while (cursor);
-  return voters;
+  return list;
 }
 
-async function findMine(env, request) {
-  const vid = cookieOf(request);
-  if (vid) {
-    const ballot = await readJson(env, `b:${vid}`);
-    if (ballot) return { vid, ballot };
+function aggregate(ballots) {
+  const stats = Object.fromEntries(
+    IDS.map((id) => [
+      id,
+      {
+        id,
+        borda: 0,
+        wins: 0,
+        rankSum: 0,
+        rankCount: 0,
+        voiceSum: 0,
+        voiceCount: 0,
+        hindiSum: 0,
+        hindiCount: 0,
+        claritySum: 0,
+        clarityCount: 0,
+        feedback: [],
+      },
+    ]),
+  );
+
+  for (const b of ballots) {
+    b.rank.forEach((id, idx) => {
+      const s = stats[id];
+      if (!s) return;
+      s.borda += IDS.length - idx;
+      if (idx === 0) s.wins += 1;
+      s.rankSum += idx + 1;
+      s.rankCount += 1;
+    });
+
+    for (const id of IDS) {
+      const s = stats[id];
+      const r = b.ratings?.[id];
+      if (r) {
+        if (r.voice) { s.voiceSum += r.voice; s.voiceCount += 1; }
+        if (r.hindi) { s.hindiSum += r.hindi; s.hindiCount += 1; }
+        if (r.clarity) { s.claritySum += r.clarity; s.clarityCount += 1; }
+      }
+      const note = b.notes?.[id];
+      if (note) {
+        const rankPos = b.rank.indexOf(id) + 1;
+        const vals = r ? AXES.map((a) => r[a]).filter(Boolean) : [];
+        const overall = vals.length
+          ? Number((vals.reduce((acc, v) => acc + v, 0) / vals.length).toFixed(1))
+          : null;
+        s.feedback.push({
+          name: b.name || "Anonymous",
+          text: note,
+          at: b.updatedAt || b.at || Date.now(),
+          rank: rankPos || null,
+          overall,
+        });
+      }
+    }
   }
-  const fp = await fingerprint(request);
-  const mapped = await env.VOTES.get(`f:${fp}`);
-  if (!mapped) return { vid, ballot: null };
-  const ballot = await readJson(env, `b:${mapped}`);
-  return { vid: mapped, ballot };
-}
 
-function payload(voters, voted, mine) {
-  const { tally, ballots } = tallyOf(voters);
+  const summary = {};
+  for (const id of IDS) {
+    const s = stats[id];
+    const avgRank = s.rankCount ? Number((s.rankSum / s.rankCount).toFixed(2)) : null;
+    const voiceAvg = s.voiceCount ? Number((s.voiceSum / s.voiceCount).toFixed(2)) : null;
+    const hindiAvg = s.hindiCount ? Number((s.hindiSum / s.hindiCount).toFixed(2)) : null;
+    const clarityAvg = s.clarityCount ? Number((s.claritySum / s.clarityCount).toFixed(2)) : null;
+    const ratingAvgs = [voiceAvg, hindiAvg, clarityAvg].filter((v) => v !== null);
+    const overallAvg = ratingAvgs.length
+      ? Number((ratingAvgs.reduce((a, b) => a + b, 0) / ratingAvgs.length).toFixed(2))
+      : null;
+
+    s.feedback.sort((a, b) => b.at - a.at);
+
+    summary[id] = {
+      id,
+      borda: s.borda,
+      wins: s.wins,
+      avgRank,
+      voiceAvg,
+      hindiAvg,
+      clarityAvg,
+      overallAvg,
+      feedbackCount: s.feedback.length,
+      feedback: s.feedback.slice(0, 30),
+    };
+  }
+
   return {
-    voted,
-    ballots,
-    tally,
-    mine: mine?.rank || null,
-    name: mine?.name || "",
+    ballots: ballots.length,
+    summary,
   };
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+
     if (url.hostname === "anaskhan.me") {
-      const rest = url.pathname === "/audio" || url.pathname === "/audio/"
-        ? "/"
-        : url.pathname.replace(/^\/audio/, "") || "/";
+      const rest =
+        url.pathname === "/audio" || url.pathname === "/audio/"
+          ? "/"
+          : url.pathname.replace(/^\/audio/, "") || "/";
       return Response.redirect(`https://audio.anaskhan.me${rest}${url.search}`, 308);
     }
 
-    if (url.pathname === "/api/rank" && request.method === "GET") {
-      const { ballot } = await findMine(env, request);
-      if (ballot) {
-        return json(payload(await allVoters(env), true, ballot));
-      }
-      const shown = shuffled();
+    if (url.pathname === "/api/state" && request.method === "GET") {
+      const voterId = await ipKey(request);
+      const key = `${PREFIX}${voterId}`;
+      const [mine, listed] = await Promise.all([readJson(env, key), allBallots(env)]);
+      const byId = new Map(listed.map((b, i) => [b.id || `legacy_${i}`, b]));
+      if (mine) byId.set(mine.id || voterId, mine);
+      const agg = aggregate([...byId.values()]);
+      const shown = mine ? mine.rank : shuffled();
       return json({
-        ...payload({}, false, null),
+        voted: Boolean(mine),
+        ...agg,
         shown,
         ticket: await signShown(shown),
+        mine: mine
+          ? {
+              rank: mine.rank,
+              name: mine.name || "",
+              ratings: mine.ratings || {},
+              notes: mine.notes || {},
+              updatedAt: mine.updatedAt || mine.at,
+            }
+          : null,
       });
     }
 
-    if (url.pathname === "/api/rank" && request.method === "POST") {
+    if (url.pathname === "/api/vote" && request.method === "POST") {
       let body;
       try {
         body = await request.json();
       } catch {
-        return json({ error: "bad json" }, 400);
+        return json({ error: "Invalid JSON payload" }, 400);
       }
 
       const rank = body.rank;
       const shown = body.shown;
       const ticket = String(body.ticket || "");
       if (!validRank(rank) || !validRank(shown)) {
-        return json({ error: "need all seven voices" }, 400);
+        return json({ error: "All four contenders must be ranked" }, 400);
       }
       if (!ticket || !sameHex(ticket, await signShown(shown))) {
-        return json({ error: "bad ticket" }, 400);
-      }
-      if (sameOrder(rank, shown)) {
-        return json({ error: "unchanged" }, 400);
-      }
-      const name = cleanName(body.name);
-      if (!name) return json({ error: "need a name" }, 400);
-
-      const fp = await fingerprint(request);
-      const { ballot: existing } = await findMine(env, request);
-      if (existing || await env.VOTES.get(`f:${fp}`)) {
-        return json({ error: "already ranked" }, 409);
+        return json({ error: "Session ticket expired; refresh the page and submit again" }, 400);
       }
 
-      const vid = cookieOf(request) || crypto.randomUUID();
-      const ballot = { rank, name, fp, at: Date.now() };
-      await env.VOTES.put(`b:${vid}`, JSON.stringify(ballot));
-      await env.VOTES.put(`f:${fp}`, vid);
-      const voters = await allVoters(env);
-      voters[vid] = ballot;
-      return json(payload(voters, true, ballot), 200, { "set-cookie": setCookie(vid) });
+      const voterId = await ipKey(request);
+      const key = `${PREFIX}${voterId}`;
+      const prev = await readJson(env, key);
+      const now = Date.now();
+      const ballot = {
+        id: voterId,
+        rank,
+        name: cleanText(body.name, 40) || "Anonymous",
+        ratings: sanitizeRatings(body.ratings),
+        notes: sanitizeNotes(body.notes),
+        at: prev?.at || now,
+        updatedAt: now,
+      };
+
+      await env.VOTES.put(key, JSON.stringify(ballot));
+
+      const listed = await allBallots(env);
+      const byId = new Map(listed.map((b, i) => [b.id || `legacy_${i}`, b]));
+      byId.set(voterId, ballot);
+      const agg = aggregate([...byId.values()]);
+
+      return json({
+        ok: true,
+        voted: true,
+        updated: Boolean(prev),
+        ...agg,
+        shown: ballot.rank,
+        ticket: await signShown(ballot.rank),
+        mine: {
+          rank: ballot.rank,
+          name: ballot.name,
+          ratings: ballot.ratings,
+          notes: ballot.notes,
+          updatedAt: ballot.updatedAt,
+        },
+      });
     }
 
     return env.ASSETS.fetch(request);
