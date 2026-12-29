@@ -1,6 +1,13 @@
 wrangler.jsonc
+wrangler.config.ts
+cloudflare.config.ts
+package.json
+package-lock.json
+tsconfig.json
 worker.js
 .wrangler
+.cloudflare
+node_modules
 .gitignore
 .git
 *.md
