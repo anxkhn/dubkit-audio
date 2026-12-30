@@ -2,6 +2,11 @@ const IDS = ["drama3", "higgs3", "fish_s2", "voxcpm2"];
 const AXES = ["voice", "hindi", "clarity"];
 const SALT = "dubkit-audio-v4-ip";
 const PREFIX = "gold:ip:";
+const MAX_BODY_BYTES = 16 * 1024;
+// shortcut: one request may do about 1,000 KV operations, so only the first 900 ballots
+// count. Move the ballots to D1 or a Durable Object before the poll gets that large.
+const MAX_BALLOTS = 900;
+const BALLOT_CACHE_SECONDS = 60;
 
 function json(data, status = 200, extra = {}) {
   return new Response(JSON.stringify(data), {
@@ -44,16 +49,60 @@ async function signShown(shown) {
   return hex(sig);
 }
 
-async function ipKey(request) {
-  const ip =
-    request.headers.get("cf-connecting-ip") ||
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    "local-dev";
+async function hash(text) {
   const digest = await crypto.subtle.digest(
     "SHA-256",
-    new TextEncoder().encode(`${SALT}:${ip}`),
+    new TextEncoder().encode(`${SALT}:${text}`),
   );
   return hex(digest).slice(0, 32);
+}
+
+function clientIp(request) {
+  return request.headers.get("cf-connecting-ip") || "local-dev";
+}
+
+// One IPv6 customer usually controls a whole /64, so it counts as one address.
+export function addressKey(ip) {
+  if (!ip.includes(":")) return ip;
+  if (ip.includes(".")) return ip.slice(ip.lastIndexOf(":") + 1);
+  const [head, tail] = ip.split("::");
+  const left = head ? head.split(":") : [];
+  const right = tail ? tail.split(":") : [];
+  const zeros = Array(Math.max(0, 8 - left.length - right.length)).fill("0");
+  return [...left, ...zeros, ...right]
+    .slice(0, 4)
+    .map((group) => parseInt(group, 16).toString(16))
+    .join(":");
+}
+
+// The KV key comes from the address, so parallel votes write the same ballot.
+async function findBallot(env, request) {
+  const ip = clientIp(request);
+  const address = addressKey(ip);
+  if (address !== ip) {
+    // Older ballots use the full IPv6 address. They stay valid and editable.
+    const id = await hash(ip);
+    const ballot = await readJson(env, `${PREFIX}${id}`);
+    if (ballot) return { id, ballot };
+  }
+  const id = await hash(address);
+  return { id, ballot: await readJson(env, `${PREFIX}${id}`) };
+}
+
+function ballotToken(request) {
+  return request.headers.get("cookie")?.match(/(?:^|;\s*)ballot=([\w-]{36})(?:;|$)/)?.[1] || "";
+}
+
+async function readBody(request) {
+  let size = 0;
+  const limit = new TransformStream({
+    transform(chunk, controller) {
+      size += chunk.byteLength;
+      if (size > MAX_BODY_BYTES) controller.error(new Error("Body is too large"));
+      else controller.enqueue(chunk);
+    },
+  });
+  return new Response(request.body?.pipeThrough(limit)).text();
 }
 
 function shuffled() {
@@ -115,17 +164,25 @@ async function readJson(env, key) {
   }
 }
 
-async function allBallots(env) {
+async function allBallots(env, ctx, origin) {
+  const cacheKey = new Request(`${origin}/api/ballots-cache`);
+  const cached = await caches.default.match(cacheKey);
+  if (cached) return cached.json();
+
+  const page = await env.VOTES.list({ prefix: PREFIX, limit: MAX_BALLOTS });
+  const reads = await Promise.all(page.keys.map((k) => readJson(env, k.name)));
   const list = [];
-  let cursor;
-  do {
-    const page = await env.VOTES.list({ prefix: PREFIX, cursor });
-    const reads = await Promise.all(page.keys.map((k) => readJson(env, k.name)));
-    for (const b of reads) {
-      if (b && validRank(b.rank)) list.push(b);
-    }
-    cursor = page.list_complete ? undefined : page.cursor;
-  } while (cursor);
+  reads.forEach((b, i) => {
+    if (b && validRank(b.rank)) list.push({ ...b, id: page.keys[i].name.slice(PREFIX.length) });
+  });
+  ctx.waitUntil(
+    caches.default.put(
+      cacheKey,
+      new Response(JSON.stringify(list), {
+        headers: { "cache-control": `max-age=${BALLOT_CACHE_SECONDS}` },
+      }),
+    ),
+  );
   return list;
 }
 
@@ -221,7 +278,7 @@ function aggregate(ballots) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     if (url.hostname === "anaskhan.me") {
@@ -232,16 +289,25 @@ export default {
       return Response.redirect(`https://audio.anaskhan.me${rest}${url.search}`, 308);
     }
 
+    if (url.pathname.startsWith("/api/") && env.API_LIMITER) {
+      const { success } = await env.API_LIMITER.limit({ key: addressKey(clientIp(request)) });
+      if (!success) return json({ error: "Too many requests. Wait a minute and try again." }, 429);
+    }
+
     if (url.pathname === "/api/state" && request.method === "GET") {
-      const voterId = await ipKey(request);
-      const key = `${PREFIX}${voterId}`;
-      const [mine, listed] = await Promise.all([readJson(env, key), allBallots(env)]);
-      const byId = new Map(listed.map((b, i) => [b.id || `legacy_${i}`, b]));
-      if (mine) byId.set(mine.id || voterId, mine);
+      const [{ id: voterId, ballot: saved }, listed] = await Promise.all([
+        findBallot(env, request),
+        allBallots(env, ctx, url.origin),
+      ]);
+      const byId = new Map(listed.map((b) => [b.id, b]));
+      if (saved) byId.set(voterId, saved);
       const agg = aggregate([...byId.values()]);
+      // People can share an address, so only the browser that voted gets its ballot back.
+      const token = ballotToken(request);
+      const mine = saved?.owner && token && saved.owner === (await hash(`owner:${token}`)) ? saved : null;
       const shown = mine ? mine.rank : shuffled();
       return json({
-        voted: Boolean(mine),
+        voted: Boolean(saved),
         ...agg,
         shown,
         ticket: await signShown(shown),
@@ -258,16 +324,29 @@ export default {
     }
 
     if (url.pathname === "/api/vote" && request.method === "POST") {
+      if (
+        request.headers.get("origin") !== url.origin ||
+        !request.headers.get("content-type")?.startsWith("application/json")
+      ) {
+        return json({ error: "Vote from the ranking page" }, 403);
+      }
+
+      let text;
+      try {
+        text = await readBody(request);
+      } catch {
+        return json({ error: "Ballot is too large" }, 413);
+      }
       let body;
       try {
-        body = await request.json();
+        body = JSON.parse(text);
       } catch {
         return json({ error: "Invalid JSON payload" }, 400);
       }
 
-      const rank = body.rank;
-      const shown = body.shown;
-      const ticket = String(body.ticket || "");
+      const rank = body?.rank;
+      const shown = body?.shown;
+      const ticket = String(body?.ticket || "");
       if (!validRank(rank) || !validRank(shown)) {
         return json({ error: "All four contenders must be ranked" }, 400);
       }
@@ -275,12 +354,12 @@ export default {
         return json({ error: "Session ticket expired; refresh the page and submit again" }, 400);
       }
 
-      const voterId = await ipKey(request);
-      const key = `${PREFIX}${voterId}`;
-      const prev = await readJson(env, key);
+      const { id: voterId, ballot: prev } = await findBallot(env, request);
+      const token = ballotToken(request) || crypto.randomUUID();
       const now = Date.now();
       const ballot = {
         id: voterId,
+        owner: await hash(`owner:${token}`),
         rank,
         name: cleanText(body.name, 40) || "Anonymous",
         ratings: sanitizeRatings(body.ratings),
@@ -289,10 +368,10 @@ export default {
         updatedAt: now,
       };
 
-      await env.VOTES.put(key, JSON.stringify(ballot));
+      await env.VOTES.put(`${PREFIX}${voterId}`, JSON.stringify(ballot));
 
-      const listed = await allBallots(env);
-      const byId = new Map(listed.map((b, i) => [b.id || `legacy_${i}`, b]));
+      const listed = await allBallots(env, ctx, url.origin);
+      const byId = new Map(listed.map((b) => [b.id, b]));
       byId.set(voterId, ballot);
       const agg = aggregate([...byId.values()]);
 
@@ -310,6 +389,8 @@ export default {
           notes: ballot.notes,
           updatedAt: ballot.updatedAt,
         },
+      }, 200, {
+        "set-cookie": `ballot=${token}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax`,
       });
     }
 

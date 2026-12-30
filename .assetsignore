@@ -4,3 +4,10 @@ worker.js
 .gitignore
 .git
 *.md
+wrangler.*
+*.test.mjs
+.assetsignore
+.env*
+.dev.vars*
+node_modules
+.DS_Store

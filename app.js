@@ -571,6 +571,10 @@ async function init() {
       statusEl.textContent = "Loaded your saved ballot for this IP.";
     } else {
       state.rank = state.shown.slice();
+      if (state.voted) {
+        submitBtn.textContent = "Update ballot";
+        statusEl.textContent = "This IP already has a ballot. A new one replaces it.";
+      }
     }
   } catch {
     statusEl.className = "status-msg err";
